@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sethuve – Feel Better. Study Better.</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:      #080b14;
+  --surface: #0e1220;
+  --card:    #131829;
+  --card2:   #1a2035;
+  --border:  #1f2740;
+  --text:    #e2e8f8;
+  --muted:   #5a6494;
+  --radius:  16px;
+  /* Mood palette */
+  --happy:   #fbbf24;
+  --okay:    #60a5fa;
+  --stressed:#f87171;
+  --tired:   #a78bfa;
+  --anxious: #fb923c;
+  /* UI colours */
+  --teal:    #2dd4bf;
+  --violet:  #818cf8;
+  --rose:    #fb7185;
+  --amber:   #fbbf24;
+  --emerald: #34d399;
+  --sky:     #38bdf8;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* ══ ONBOARDING ══ */
+#onboarding{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(ellipse at 20% 30%,#1a0a2e 0%,var(--bg) 55%),
+             radial-gradient(ellipse at 80% 70%,#0a1a2e 0%,transparent 50%);
+}
+.ob-logo{font-family:'Baloo 2',cursive;font-size:3rem;font-weight:800;
+  background:linear-gradient(135deg,var(--teal),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}
+.ob-tagline{font-size:1rem;color:var(--muted);margin-bottom:40px;text-align:center;line-height:1.5;}
+.ob-step{width:100%;max-width:380px;}
+.ob-q{font-family:'Baloo 2',cursive;font-size:1.3rem;font-weight:700;color:var(--text);margin-bottom:18px;text-align:center;}
+.ob-options{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+.ob-opt{
+  padding:12px 22px;border-radius:50px;border:2px solid var(--border);
+  background:var(--card);color:var(--muted);font-family:'DM Sans',sans-serif;
+  font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s;
+}
+.ob-opt:hover,.ob-opt.selected{background:var(--teal);color:#000;border-color:var(--teal);}
+.ob-name-input{
+  background:var(--card2);border:2px solid var(--border);color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:1rem;padding:12px 18px;
+  border-radius:12px;width:100%;outline:none;text-align:center;margin-bottom:16px;
+}
+.ob-name-input:focus{border-color:var(--teal);}
+.ob-btn{
+  width:100%;padding:13px;border-radius:12px;border:none;
+  background:linear-gradient(135deg,var(--teal),var(--violet));
+  color:#000;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;
+  cursor:pointer;transition:opacity 0.2s;
+}
+.ob-btn:hover{opacity:0.88;}
+.ob-progress{display:flex;gap:6px;margin-bottom:28px;}
+.ob-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all 0.3s;}
+.ob-dot.active{background:var(--teal);width:24px;border-radius:4px;}
+
+/* ══ APP SHELL ══ */
+#app{display:none;min-height:100vh;}
+
+header{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:11px 16px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(10px);
+}
+.hdr-logo{font-family:'Baloo 2',cursive;font-size:1.3rem;font-weight:800;
+  background:linear-gradient(135deg,var(--teal),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hdr-right{display:flex;align-items:center;gap:10px;}
+.hdr-name{font-size:0.8rem;font-weight:600;color:var(--muted);}
+.grade-pill{font-size:0.72rem;font-weight:700;padding:3px 10px;border-radius:20px;
+  background:var(--card2);border:1px solid var(--border);color:var(--teal);cursor:pointer;}
+#hdr-clock{font-size:0.78rem;color:var(--muted);}
+
+/* Bottom nav */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--surface);border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;padding:8px 0 12px;
+  z-index:100;backdrop-filter:blur(10px);
+}
+.bnav-item{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer;padding:4px 10px;border-radius:10px;transition:all 0.2s;
+  background:none;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;
+}
+.bnav-item .icon{font-size:1.3rem;}
+.bnav-item .lbl{font-size:0.62rem;font-weight:600;}
+.bnav-item.active{color:var(--teal);}
+.bnav-item.active .icon{filter:drop-shadow(0 0 6px var(--teal));}
+
+main{max-width:600px;margin:0 auto;padding:18px 14px 90px;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* Common */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:13px;}
+h2{font-family:'Baloo 2',cursive;font-size:1.25rem;font-weight:800;color:var(--text);margin-bottom:14px;}
+h3{font-size:0.9rem;font-weight:700;color:var(--text);margin-bottom:9px;}
+.muted{color:var(--muted);}
+input,select,textarea{
+  background:var(--card2);border:1px solid var(--border);color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:0.88rem;padding:9px 12px;
+  border-radius:10px;width:100%;margin-bottom:8px;outline:none;transition:border 0.2s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);}
+textarea{resize:vertical;min-height:90px;}
+.btn{
+  background:linear-gradient(135deg,var(--teal),var(--violet));color:#000;
+  font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:700;
+  padding:10px 18px;border:none;border-radius:10px;cursor:pointer;transition:opacity 0.2s;
+}
+.btn:hover{opacity:0.85;}
+.btn.rose{background:linear-gradient(135deg,var(--rose),var(--violet));}
+.btn.amber{background:var(--amber);color:#000;}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--border);}
+.btn.sm{padding:6px 13px;font-size:0.78rem;}
+.btn.red{background:#e05c5c;color:#fff;font-size:0.75rem;padding:4px 9px;}
+.btn.full{width:100%;margin-top:8px;}
+.progress-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:3px;transition:width 0.5s;}
+.empty{color:var(--muted);text-align:center;padding:20px;font-size:0.85rem;}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;
+  border-radius:20px;font-size:0.72rem;font-weight:700;}
+
+/* ══ HOME (WELLBEING DASHBOARD) ══ */
+.daily-check{
+  background:linear-gradient(135deg,#0e1a2e,#1a1030);
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;margin-bottom:13px;
+}
+.dc-greeting{font-family:'Baloo 2',cursive;font-size:1.4rem;font-weight:800;margin-bottom:4px;}
+.dc-sub{font-size:0.82rem;color:var(--muted);margin-bottom:16px;}
+.mood-row{display:flex;gap:8px;justify-content:space-between;}
+.mood-pill{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:10px 5px;border-radius:12px;border:2px solid var(--border);
+  background:var(--card2);cursor:pointer;transition:all 0.2s;
+}
+.mood-pill:hover{transform:translateY(-3px);}
+.mood-pill.selected{border-color:var(--teal);background:#0d2a28;}
+.mood-pill .me{font-size:1.4rem;}
+.mood-pill .ml{font-size:0.62rem;color:var(--muted);font-weight:600;}
+
+.stress-slider-wrap{margin-top:14px;}
+.stress-slider-wrap label{font-size:0.78rem;color:var(--muted);font-weight:600;display:block;margin-bottom:8px;}
+input[type=range]{
+  -webkit-appearance:none;height:6px;border-radius:3px;
+  background:linear-gradient(to right,var(--emerald),var(--amber),var(--rose));
+  padding:0;margin-bottom:4px;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--text);border:3px solid var(--teal);cursor:pointer;
+}
+.stress-labels{display:flex;justify-content:space-between;font-size:0.68rem;color:var(--muted);}
+
+.wellbeing-score{
+  background:linear-gradient(135deg,#0d2a28,#0d1a2a);
+  border:1px solid var(--teal);border-radius:var(--radius);
+  padding:18px;margin-bottom:13px;display:flex;align-items:center;gap:16px;
+}
+.ws-circle{
+  width:72px;height:72px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  border:3px solid var(--teal);
+}
+.ws-num{font-family:'Baloo 2',cursive;font-size:1.6rem;font-weight:800;color:var(--teal);}
+.ws-lbl{font-size:0.55rem;color:var(--muted);font-weight:700;text-transform:uppercase;}
+
+/* Burnout alert */
+.burnout-alert{
+  background:linear-gradient(135deg,#2a0d0d,#1a0d1a);
+  border:1px solid var(--rose);border-radius:var(--radius);
+  padding:15px;margin-bottom:13px;display:none;
+}
+.burnout-alert.show{display:block;}
+.ba-title{font-weight:700;color:var(--rose);font-size:0.9rem;margin-bottom:5px;}
+.ba-text{font-size:0.82rem;color:var(--muted);line-height:1.6;}
+
+/* Weekly mood graph */
+.mood-week{display:flex;gap:6px;align-items:flex-end;height:60px;margin:12px 0 6px;}
+.mood-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.mood-bar{width:100%;border-radius:4px 4px 0 0;transition:height 0.5s;}
+.mood-day-lbl{font-size:0.6rem;color:var(--muted);}
+
+/* Quick tools */
+.tools-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:13px;}
+.tool-card{
+  background:var(--card2);border-radius:14px;padding:14px;cursor:pointer;
+  border:1px solid var(--border);transition:all 0.2s;text-align:center;
+}
+.tool-card:hover{border-color:var(--teal);transform:translateY(-2px);}
+.tool-card .tc-icon{font-size:1.8rem;margin-bottom:6px;}
+.tool-card .tc-name{font-size:0.82rem;font-weight:700;}
+.tool-card .tc-sub{font-size:0.7rem;color:var(--muted);margin-top:2px;}
+
+/* ══ JOURNAL ══ */
+.journal-entry{
+  background:var(--card2);border-radius:12px;padding:13px;margin-bottom:9px;
+  border-left:3px solid var(--violet);
+}
+.je-date{font-size:0.7rem;color:var(--muted);margin-bottom:5px;}
+.je-text{font-size:0.85rem;line-height:1.6;white-space:pre-wrap;}
+.je-mood{font-size:0.8rem;margin-top:6px;}
+.prompt-box{
+  background:linear-gradient(135deg,#0d1030,#1a0d2a);
+  border:1px solid var(--violet);border-radius:12px;padding:14px;margin-bottom:12px;
+}
+.prompt-label{font-size:0.7rem;color:var(--violet);font-weight:700;letter-spacing:1px;margin-bottom:5px;text-transform:uppercase;}
+.prompt-text{font-size:0.9rem;line-height:1.5;font-style:italic;color:var(--text);}
+
+/* ══ SUPPORT (Psychologist/Psychiatrist) ══ */
+.support-hero{
+  background:linear-gradient(135deg,#0d1a2e,#1a0d2e);
+  border-radius:var(--radius);padding:20px;margin-bottom:13px;
+  border:1px solid var(--violet);
+}
+.expert-card{
+  background:var(--card2);border-radius:12px;padding:13px;margin-bottom:9px;
+  border-left:4px solid var(--teal);
+}
+.ec-name{font-weight:700;font-size:0.92rem;margin-bottom:2px;}
+.ec-type{font-size:0.7rem;color:var(--teal);font-weight:700;margin-bottom:5px;}
+.ec-phone{font-size:0.88rem;color:var(--sky);font-weight:700;margin-bottom:3px;}
+.ec-note{font-size:0.75rem;color:var(--muted);line-height:1.5;}
+.warning-item{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:9px 0;border-bottom:1px solid var(--border);
+}
+.diff-table{width:100%;border-collapse:collapse;font-size:0.8rem;}
+.diff-table th{padding:8px 9px;text-align:left;color:var(--muted);font-size:0.72rem;background:var(--card2);}
+.diff-table td{padding:7px 9px;border-top:1px solid var(--border);}
+.section-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+.sec-tab{
+  padding:7px 14px;border-radius:20px;border:1px solid var(--border);
+  background:var(--card2);color:var(--muted);font-size:0.78rem;font-weight:700;
+  cursor:pointer;transition:all 0.2s;
+}
+.sec-tab.active{background:var(--violet);color:#fff;border-color:var(--violet);}
+
+/* ══ BREATHING ══ */
+.breath-scene{
+  display:flex;flex-direction:column;align-items:center;
+  padding:24px 0;min-height:320px;justify-content:center;
+}
+.breath-ring{
+  width:150px;height:150px;border-radius:50%;
+  border:3px solid var(--teal);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Baloo 2',cursive;font-size:1rem;font-weight:800;
+  color:var(--teal);transition:transform 4s ease-in-out;
+  box-shadow:0 0 40px rgba(45,212,191,0.15);
+  background:radial-gradient(circle,#0d2a28,var(--bg));
+  position:relative;
+}
+.breath-ring::before{
+  content:'';position:absolute;inset:-8px;border-radius:50%;
+  border:1px solid var(--teal);opacity:0.3;
+  transition:transform 4s ease-in-out;
+}
+.breath-ring.inhale{transform:scale(1.45);}
+.breath-ring.inhale::before{transform:scale(0.9);}
+.breath-ring.exhale{transform:scale(0.82);}
+.breath-phase{font-size:1rem;color:var(--muted);font-weight:600;margin-top:18px;}
+.breath-count{font-family:'Baloo 2',cursive;font-size:2.5rem;color:var(--emerald);margin-top:4px;}
+.breath-cycles{font-size:0.75rem;color:var(--muted);margin-top:8px;}
+
+/* ══ ACADEMICS (secondary) ══ */
+.subj-row{
+  display:flex;align-items:center;gap:12px;padding:11px 13px;
+  background:var(--card2);border-radius:11px;margin-bottom:8px;cursor:pointer;
+  border-left:4px solid transparent;transition:all 0.2s;
+}
+.subj-row:hover{transform:translateX(3px);}
+.sr-icon{font-size:1.3rem;flex-shrink:0;}
+.sr-name{flex:1;font-weight:700;font-size:0.88rem;}
+.sr-prog{font-size:0.72rem;color:var(--muted);}
+.ch-item{
+  display:flex;align-items:center;gap:9px;padding:9px 12px;
+  background:var(--card2);border-radius:9px;margin-bottom:6px;
+}
+.ch-item input[type=checkbox]{width:15px;height:15px;accent-color:var(--emerald);flex-shrink:0;margin-bottom:0;}
+.ch-name{flex:1;font-size:0.84rem;}
+.ch-st{font-size:0.68rem;padding:2px 7px;border-radius:20px;font-weight:700;cursor:pointer;}
+.st-done{background:#0d2a18;color:var(--emerald);}
+.st-pending{background:var(--card);color:var(--muted);}
+.st-revision{background:#1a1a0d;color:var(--amber);}
+.tt-row{display:flex;align-items:center;gap:7px;padding:7px 10px;
+  background:var(--card2);border-radius:8px;margin-bottom:6px;}
+.tt-time{font-size:0.75rem;color:var(--muted);min-width:68px;}
+.tt-subj{font-size:0.8rem;font-weight:700;padding:2px 9px;border-radius:20px;}
+.day-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:11px;}
+.day-tab{padding:5px 11px;border-radius:20px;border:1px solid var(--border);
+  background:var(--card2);color:var(--muted);font-size:0.76rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.day-tab.active{background:var(--sky);color:#000;border-color:var(--sky);}
+.period-edit{display:flex;align-items:center;gap:6px;margin-bottom:6px;
+  background:var(--card2);border-radius:9px;padding:7px 9px;}
+.period-edit .pn{font-weight:800;color:var(--amber);font-size:0.82rem;min-width:18px;}
+.period-edit input,.period-edit select{margin-bottom:0;flex:1;}
+.pyq-card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:13px;margin-bottom:9px;}
+.pyq-meta{font-size:0.68rem;color:var(--muted);margin-bottom:5px;}
+.pyq-q{font-size:0.86rem;line-height:1.5;margin-bottom:8px;}
+.pyq-toggle{font-size:0.76rem;color:var(--sky);cursor:pointer;font-weight:700;background:none;border:none;padding:0;}
+.pyq-ans{display:none;background:var(--card2);border-radius:7px;padding:9px;margin-top:7px;font-size:0.82rem;color:var(--muted);line-height:1.5;}
+.pyq-ans.show{display:block;}
+.subj-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.sf-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--border);
+  background:var(--card2);color:var(--muted);font-size:0.76rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.sf-btn.active{background:var(--sky);color:#000;border-color:var(--sky);}
+
+/* AI Chat */
+.chat-box{background:var(--card2);border-radius:12px;padding:13px;height:280px;overflow-y:auto;margin-bottom:9px;display:flex;flex-direction:column;gap:8px;}
+.cmsg{max-width:85%;padding:9px 13px;border-radius:12px;font-size:0.84rem;line-height:1.5;}
+.cmsg.user{background:#0d2a3a;align-self:flex-end;border-bottom-right-radius:3px;}
+.cmsg.ai{background:#0d2a18;align-self:flex-start;border-bottom-left-radius:3px;}
+.ai-lbl{font-size:0.65rem;color:var(--emerald);font-weight:700;margin-bottom:3px;}
+.chat-row{display:flex;gap:7px;}
+.chat-row input{margin-bottom:0;}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.page.active{animation:fadeUp 0.3s ease;}
+
+@media(max-width:400px){
+  .tools-grid{grid-template-columns:repeat(2,1fr);}
+  .mood-pill .ml{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ ONBOARDING ══════════ -->
+<div id="onboarding">
+  <div class="ob-logo">Sethuve</div>
+  <div class="ob-tagline">Your mental wellness & study companion<br>for 8th, 9th & 10th students 💙</div>
+
+  <div class="ob-progress">
+    <div class="ob-dot active" id="dot-0"></div>
+    <div class="ob-dot" id="dot-1"></div>
+    <div class="ob-dot" id="dot-2"></div>
+  </div>
+
+  <!-- Step 0: Name -->
+  <div class="ob-step" id="ob-step-0">
+    <div class="ob-q">What should I call you? 👋</div>
+    <input class="ob-name-input" id="ob-name" placeholder="Enter your name..." maxlength="20">
+    <button class="ob-btn" onclick="obNext(0)">Continue →</button>
+  </div>
+
+  <!-- Step 1: Grade -->
+  <div class="ob-step" id="ob-step-1" style="display:none">
+    <div class="ob-q">Which class are you in?</div>
+    <div class="ob-options" id="ob-grade-opts">
+      <div class="ob-opt" onclick="obSelect(this,'grade','8')">8th Standard</div>
+      <div class="ob-opt" onclick="obSelect(this,'grade','9')">9th Standard</div>
+      <div class="ob-opt" onclick="obSelect(this,'grade','10')">10th Standard</div>
+    </div>
+    <br>
+    <button class="ob-btn" onclick="obNext(1)" style="margin-top:16px">Continue →</button>
+  </div>
+
+  <!-- Step 2: Feeling -->
+  <div class="ob-step" id="ob-step-2" style="display:none">
+    <div class="ob-q">How are you feeling about school right now?</div>
+    <div class="ob-options" id="ob-feeling-opts">
+      <div class="ob-opt" onclick="obSelect(this,'feeling','great')">😊 Pretty good</div>
+      <div class="ob-opt" onclick="obSelect(this,'feeling','okay')">😐 It's okay</div>
+      <div class="ob-opt" onclick="obSelect(this,'feeling','stressed')">😟 Quite stressed</div>
+      <div class="ob-opt" onclick="obSelect(this,'feeling','overwhelmed')">😰 Overwhelmed</div>
+    </div>
+    <br>
+    <button class="ob-btn" onclick="obFinish()" style="margin-top:16px">Let's go! 🚀</button>
+  </div>
+</div>
+
+<!-- ══════════ MAIN APP ══════════ -->
+<div id="app">
+  <header>
+    <div class="hdr-logo">Sethuve</div>
+    <div class="hdr-right">
+      <span class="hdr-name" id="hdr-name"></span>
+      <span class="grade-pill" id="hdr-grade" onclick="changeGrade()">Class 10 ▾</span>
+      <span id="hdr-clock" style="font-size:0.75rem;color:var(--muted)"></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ── HOME: WELLBEING ── -->
+    <div id="page-home" class="page active">
+
+      <!-- Daily check-in -->
+      <div class="daily-check" id="daily-checkin">
+        <div class="dc-greeting" id="home-greeting">Good Evening 🌙</div>
+        <div class="dc-sub" id="home-subtext">How are you feeling right now?</div>
+        <div class="mood-row">
+          <div class="mood-pill" onclick="setMood('😄','Happy','#fbbf24')" id="mp-Happy"><div class="me">😄</div><div class="ml">Happy</div></div>
+          <div class="mood-pill" onclick="setMood('😌','Calm','#60a5fa')" id="mp-Calm"><div class="me">😌</div><div class="ml">Calm</div></div>
+          <div class="mood-pill" onclick="setMood('😐','Okay','#94a3b8')" id="mp-Okay"><div class="me">😐</div><div class="ml">Okay</div></div>
+          <div class="mood-pill" onclick="setMood('😟','Stressed','#f87171')" id="mp-Stressed"><div class="me">😟</div><div class="ml">Stressed</div></div>
+          <div class="mood-pill" onclick="setMood('😰','Anxious','#fb923c')" id="mp-Anxious"><div class="me">😰</div><div class="ml">Anxious</div></div>
+        </div>
+        <div class="stress-slider-wrap">
+          <label>Exam stress level: <strong id="stress-val" style="color:var(--amber)">5</strong>/10</label>
+          <input type="range" min="1" max="10" value="5" id="stress-slider" oninput="updateStress(this.value)">
+          <div class="stress-labels"><span>😌 Calm</span><span>😤 Very stressed</span></div>
+        </div>
+        <button class="btn full" onclick="saveCheckIn()" style="margin-top:12px">Save Today's Check-in ✓</button>
+      </div>
+
+      <!-- Checked in already today -->
+      <div id="already-checked" style="display:none">
+        <div class="wellbeing-score">
+          <div class="ws-circle">
+            <div class="ws-num" id="ws-score">7</div>
+            <div class="ws-lbl">Wellbeing</div>
+          </div>
+          <div>
+            <div style="font-family:'Baloo 2',cursive;font-size:1rem;font-weight:800" id="ws-mood-label">Feeling Okay</div>
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:3px" id="ws-message">Keep going — you're doing well 💙</div>
+            <button class="btn sm ghost" style="margin-top:9px" onclick="reCheckIn()">Update check-in</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Burnout alert -->
+      <div class="burnout-alert" id="burnout-alert">
+        <div class="ba-title">⚠️ We noticed you've been stressed for a few days</div>
+        <div class="ba-text">That's completely normal during exam time. But you don't have to carry it alone. Try a breathing exercise or talk to someone you trust. 💙</div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn sm" onclick="goPage('breathe')">🧘 Breathe</button>
+          <button class="btn sm rose" onclick="goPage('support')">👩‍⚕️ Get Support</button>
+        </div>
+      </div>
+
+      <!-- Weekly mood graph -->
+      <div class="card">
+        <h3>📊 Your Week</h3>
+        <div class="mood-week" id="mood-week-graph"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:2px">
+          <span id="week-insight" style="font-size:0.75rem;color:var(--muted)">Check in daily to see your pattern</span>
+        </div>
+      </div>
+
+      <!-- Quick tools -->
+      <h3 style="margin-bottom:10px">🛠️ Quick Tools</h3>
+      <div class="tools-grid">
+        <div class="tool-card" onclick="goPage('breathe')">
+          <div class="tc-icon">🧘</div>
+          <div class="tc-name">Breathing</div>
+          <div class="tc-sub">Calm anxiety fast</div>
+        </div>
+        <div class="tool-card" onclick="goPage('journal')">
+          <div class="tc-icon">📓</div>
+          <div class="tc-name">Journal</div>
+          <div class="tc-sub">Write your thoughts</div>
+        </div>
+        <div class="tool-card" onclick="goPage('support')">
+          <div class="tc-icon">👩‍⚕️</div>
+          <div class="tc-name">Expert Support</div>
+          <div class="tc-sub">Psychologist & helplines</div>
+        </div>
+        <div class="tool-card" onclick="goPage('academics')">
+          <div class="tc-icon">📚</div>
+          <div class="tc-name">Study Tracker</div>
+          <div class="tc-sub">Chapters & timetable</div>
+        </div>
+      </div>
+
+      <!-- Study suggestion (secondary, supportive) -->
+      <div class="card" id="study-nudge" style="border-left:3px solid var(--emerald)">
+        <div style="font-size:0.72rem;color:var(--emerald);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px">📌 When you're ready to study</div>
+        <div style="font-size:0.88rem;font-weight:700" id="nudge-text">—</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:3px" id="nudge-sub">Set your timetable in Study Tracker</div>
+      </div>
+    </div>
+
+    <!-- ── JOURNAL ── -->
+    <div id="page-journal" class="page">
+      <h2>📓 My Journal</h2>
+      <div class="prompt-box">
+        <div class="prompt-label">✨ Today's Prompt</div>
+        <div class="prompt-text" id="journal-prompt">Loading prompt...</div>
+      </div>
+      <div class="card">
+        <h3>Write freely — only you can see this 🔒</h3>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <select id="journal-mood-sel" style="margin-bottom:0;flex:1">
+            <option value="">My mood right now...</option>
+            <option>😄 Happy</option><option>😌 Calm</option><option>😐 Okay</option>
+            <option>😟 Stressed</option><option>😰 Anxious</option><option>😴 Tired</option>
+            <option>😤 Frustrated</option><option>💪 Motivated</option>
+          </select>
+        </div>
+        <textarea id="journal-text" placeholder="Pour your thoughts here... There are no rules. No one is judging. This is your safe space. 💙"></textarea>
+        <button class="btn full" onclick="saveJournal()">Save Entry 💾</button>
+      </div>
+      <div id="journal-entries"></div>
+    </div>
+
+    <!-- ── BREATHING ── -->
+    <div id="page-breathe" class="page">
+      <h2>🧘 Breathing Space</h2>
+      <div class="card" style="text-align:center">
+        <h3>4-7-8 Technique</h3>
+        <p style="font-size:0.8rem;color:var(--muted);margin-bottom:4px;line-height:1.6">Inhale 4s → Hold 7s → Exhale 8s<br>Clinically proven to reduce anxiety in minutes.</p>
+      </div>
+      <div class="card">
+        <div class="breath-scene">
+          <div class="breath-ring" id="breathRing">Tap Start</div>
+          <div class="breath-phase" id="breathPhaseText">Ready when you are</div>
+          <div class="breath-count" id="breathCountNum"></div>
+          <div class="breath-cycles" id="breathCyclesText"></div>
+          <div style="display:flex;gap:10px;margin-top:18px">
+            <button class="btn" onclick="startBreath()">▶ Start</button>
+            <button class="btn ghost" onclick="stopBreath()">■ Stop</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🌿 Other Calming Techniques</h3>
+        <div style="font-size:0.85rem;color:var(--muted);line-height:2.2">
+          <div>👁️ <strong style="color:var(--text)">5-4-3-2-1 Grounding:</strong> Name 5 things you see, 4 you hear, 3 you can touch, 2 you smell, 1 you taste</div>
+          <div>💧 <strong style="color:var(--text)">Cold Water:</strong> Splash cold water on your face — activates the dive reflex, slows heart rate</div>
+          <div>✊ <strong style="color:var(--text)">Progressive Muscle:</strong> Tense and release each muscle group from toes to shoulders</div>
+          <div>🎵 <strong style="color:var(--text)">Music:</strong> Listen to one calm song before studying — resets your emotional baseline</div>
+          <div>🚶 <strong style="color:var(--text)">Walk:</strong> A 10-minute walk outside resets cortisol levels better than any supplement</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SUPPORT (Psychologist + Psychiatrist) ── -->
+    <div id="page-support" class="page">
+      <h2>💙 Get Support</h2>
+
+      <div class="support-hero">
+        <div style="font-size:1.8rem;margin-bottom:8px">🤝</div>
+        <div style="font-family:'Baloo 2',cursive;font-size:1.1rem;font-weight:800;margin-bottom:6px">You don't have to face this alone</div>
+        <p style="font-size:0.82rem;color:var(--muted);line-height:1.6">Exam pressure, anxiety, stress — these are real. Reaching out is not weakness. It is the bravest and smartest thing you can do.</p>
+      </div>
+
+      <!-- AI Chat -->
+      <div class="card" style="border-left:3px solid var(--emerald);margin-bottom:13px">
+        <div style="font-size:0.7rem;color:var(--emerald);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">🤖 AI Support — Talk Right Now</div>
+        <div class="chat-box" id="support-chat-box">
+          <div class="cmsg ai">
+            <div class="ai-lbl">🧠 Sethuve Mind Care</div>
+            Hi 💙 I'm here for you. You can tell me anything — about stress, exams, how you're feeling, or anything on your mind. What's going on?
+          </div>
+        </div>
+        <div class="chat-row">
+          <input type="text" id="support-chat-inp" placeholder="Type anything..." onkeydown="if(event.key==='Enter')sendSupportChat()" style="margin-bottom:0">
+          <button class="btn" onclick="sendSupportChat()">Send</button>
+        </div>
+      </div>
+
+      <div class="section-tabs">
+        <div class="sec-tab active" onclick="switchSupTab('psychologist',this)">👩‍⚕️ Psychologist</div>
+        <div class="sec-tab" onclick="switchSupTab('psychiatrist',this)">🏥 Psychiatrist</div>
+        <div class="sec-tab" onclick="switchSupTab('warning',this)">⚠️ Warning Signs</div>
+        <div class="sec-tab" onclick="switchSupTab('emergency',this)">🆘 Emergency</div>
+      </div>
+
+      <!-- Psychologist -->
+      <div id="sup-psychologist">
+        <div class="card" style="border-left:4px solid var(--violet);margin-bottom:10px">
+          <div style="font-size:0.72rem;color:var(--violet);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">What is a Psychologist?</div>
+          <p style="font-size:0.84rem;color:var(--muted);line-height:1.6">A psychologist helps you understand your thoughts, feelings and behaviours through <strong style="color:var(--text)">talk therapy</strong>. You don't need to be "sick" to see one — they are like a coach for your mind. They <strong style="color:var(--text)">cannot prescribe medicine</strong> but can help with stress, anxiety, focus, grief, and habit change.</p>
+        </div>
+
+        <h3 style="margin-bottom:10px">📍 Free & Affordable in Karnataka</h3>
+        ${[
+          { name:'iCall – TISS', type:'Free Online Counselling', phone:'9152987821', note:'Mon–Sat 8AM–10PM · Kannada & English · Confidential · Student specialists' },
+          { name:'Vandrevala Foundation', type:'Free 24/7 Helpline', phone:'1860-2662-345', note:'24/7 · Multilingual · Free call · Trained counsellors' },
+          { name:'NIMHANS Psychology OPD', type:'Government – Free', phone:'080-46110007', note:'Hosur Road, Bangalore · Free government service · Child & adolescent psychology' },
+          { name:'Santulan', type:'Student Counselling', phone:'080-23320639', note:'Specialises in exam anxiety, career stress, adolescent issues' },
+          { name:'The Mind Research Foundation', type:'Clinic – Affordable', phone:'080-23356146', note:'Jayanagar, Bangalore · Child & adolescent psychology' },
+          { name:'Spandana NGO', type:'Free NGO', phone:'080-25497777', note:'Free mental health support · Bangalore · Hindi, Kannada, English' },
+        ].map(p => `
+          <div class="expert-card">
+            <div class="ec-name">${p.name}</div>
+            <div class="ec-type">${p.type}</div>
+            <div class="ec-phone">📞 ${p.phone}</div>
+            <div class="ec-note">${p.note}</div>
+          </div>`).join('')}
+
+        <div class="card" style="margin-top:4px">
+          <h3 style="margin-bottom:10px">💡 Tips from Psychologists</h3>
+          ${[
+            ['😰 Exam Anxiety','You are not your marks. Psychologists call this "cognitive defusion" — separating identity from results. Students who do this perform better because they study from curiosity, not fear.'],
+            ['😴 Sleep & Memory','Sleep consolidates memory. Studying till 2AM and sleeping 4 hours is worse than stopping at 11PM and sleeping 7. Your brain stores learning during deep sleep.'],
+            ['🧠 Negative Self-Talk','When you think "I can\'t do this", replace it with "I haven\'t mastered this yet." The word "yet" opens a door instead of closing one.'],
+            ['📵 Phone & Focus','Your phone is engineered to be addictive. Physical distance creates mental distance — keep it in another room, not face-down on the desk.'],
+            ['👥 Comparison','Comparing yourself to others releases cortisol (stress hormone) which reduces memory retention. Track only your own progress.'],
+          ].map(([tag,text]) => `
+            <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+              <div style="font-size:0.72rem;color:var(--violet);font-weight:700;margin-bottom:4px">${tag}</div>
+              <div style="font-size:0.83rem;color:var(--muted);line-height:1.6">${text}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <!-- Psychiatrist -->
+      <div id="sup-psychiatrist" style="display:none">
+        <div class="card" style="border-left:4px solid var(--emerald)">
+          <div style="font-size:0.72rem;color:var(--emerald);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">What is a Psychiatrist?</div>
+          <p style="font-size:0.84rem;color:var(--muted);line-height:1.6">A psychiatrist is a <strong style="color:var(--text)">medical doctor</strong> (MBBS + MD Psychiatry) who can diagnose mental health conditions and <strong style="color:var(--text)">prescribe medication</strong> when needed. They handle more serious conditions like depression, OCD, ADHD, and severe anxiety.</p>
+        </div>
+
+        <div class="card" style="margin-top:10px">
+          <h3 style="margin-bottom:10px">Psychologist vs Psychiatrist</h3>
+          <div style="overflow-x:auto">
+            <table class="diff-table">
+              <thead><tr>
+                <th>Feature</th>
+                <th style="color:var(--violet)">Psychologist</th>
+                <th style="color:var(--emerald)">Psychiatrist</th>
+              </tr></thead>
+              <tbody>
+                ${[
+                  ['Qualification','MA/MSc/PhD Psychology','MBBS + MD Psychiatry'],
+                  ['Prescribes medicine?','❌ No','✅ Yes'],
+                  ['Main method','Talk therapy / CBT','Medicine + therapy'],
+                  ['Best for','Stress, anxiety, habits','Depression, OCD, ADHD'],
+                  ['Govt cost','Free at NIMHANS','Free at govt hospitals'],
+                ].map(([f,p,q]) => `<tr><td style="color:var(--muted)">${f}</td><td>${p}</td><td>${q}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3 style="margin:14px 0 10px">🏥 Free Govt Psychiatry – Karnataka</h3>
+        ${[
+          { name:'NIMHANS', loc:'Hosur Road, Bangalore', phone:'080-46110007', note:'Premier govt institute. Free OPD. Child psychiatry available.' },
+          { name:'Victoria Hospital – Psychiatry', loc:'KR Market, Bangalore', phone:'080-26706928', note:'Free govt hospital. All Karnataka patients welcome.' },
+          { name:'District Hospital Psychiatry', loc:'Your district HQ', phone:'104', note:'Every Karnataka district has a free psychiatry OPD. Call 104 to find nearest.' },
+          { name:'ESI Hospital Rajajinagar', loc:'Rajajinagar, Bangalore', phone:'080-23320143', note:'For ESI-covered families. Psychiatry OPD available.' },
+        ].map(h => `
+          <div class="expert-card" style="border-left-color:var(--emerald)">
+            <div class="ec-name">${h.name}</div>
+            <div class="ec-type" style="color:var(--emerald)">FREE · ${h.loc}</div>
+            <div class="ec-phone">📞 ${h.phone}</div>
+            <div class="ec-note">${h.note}</div>
+          </div>`).join('')}
+      </div>
+
+      <!-- Warning Signs -->
+      <div id="sup-warning" style="display:none">
+        <div class="card" style="border-left:4px solid var(--amber)">
+          <p style="font-size:0.82rem;color:var(--muted);line-height:1.6">If you or a friend shows any of these signs for <strong style="color:var(--text)">more than 2 weeks</strong>, please talk to a trusted adult or call a helpline. These are symptoms of a health condition — <strong style="color:var(--text)">not weakness</strong>.</p>
+        </div>
+        ${[
+          ['😶','Feeling empty, numb, or hopeless most of the time'],
+          ['😴','Sleeping too much OR unable to sleep at all'],
+          ['🍽️','Not eating or eating too much — sudden weight changes'],
+          ['💭','Thoughts of not wanting to be here or harming yourself'],
+          ['😤','Anger outbursts that feel out of control'],
+          ['🧠','Difficulty concentrating even on things you enjoy'],
+          ['👻','Hearing or seeing things others don\'t (hallucinations)'],
+          ['😰','Constant panic attacks or racing heart for no reason'],
+          ['🚪','Withdrawing from friends, family, and activities you loved'],
+        ].map(([icon,sign]) => `
+          <div class="warning-item">
+            <span style="font-size:1.2rem;flex-shrink:0">${icon}</span>
+            <span style="font-size:0.84rem;line-height:1.5">${sign}</span>
+          </div>`).join('')}
+        <div class="card" style="background:#130808;border:1px solid var(--rose);margin-top:12px">
+          <p style="font-size:0.82rem;color:var(--muted);line-height:1.6">💙 Reaching out is not weakness. It is the bravest thing you can do. <strong style="color:var(--text)">Your life has value beyond any exam result.</strong></p>
+          <button class="btn rose full" onclick="switchSupTab('emergency',document.querySelectorAll('.sec-tab')[3])" style="margin-top:10px">See helplines →</button>
+        </div>
+      </div>
+
+      <!-- Emergency -->
+      <div id="sup-emergency" style="display:none">
+        <div class="card" style="background:#130808;border:2px solid var(--rose);margin-bottom:12px">
+          <div style="font-size:0.75rem;color:var(--rose);font-weight:800;letter-spacing:1px;margin-bottom:10px">🆘 IF YOU NEED HELP RIGHT NOW</div>
+          ${[
+            { name:'iCall (TISS)', phone:'9152987821', detail:'Free · Mon–Sat 8AM–10PM · Kannada & English' },
+            { name:'Vandrevala Foundation', phone:'1860-2662-345', detail:'Free · 24/7 · Multilingual' },
+            { name:'Snehi', phone:'044-24640050', detail:'Emotional support · Free · Confidential' },
+            { name:'Aasra', phone:'9820466627', detail:'24/7 crisis support' },
+            { name:'National Health Helpline', phone:'104', detail:'Free · Nearest mental health service' },
+            { name:'Emergency', phone:'112', detail:'If someone is in immediate danger' },
+          ].map(h => `
+            <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #2a1010">
+              <div style="flex:1">
+                <div style="font-weight:700;font-size:0.85rem">${h.name}</div>
+                <div style="font-size:0.72rem;color:var(--muted)">${h.detail}</div>
+              </div>
+              <div style="color:var(--rose);font-weight:800;white-space:nowrap;font-size:0.88rem">📞 ${h.phone}</div>
+            </div>`).join('')}
+        </div>
+        <p style="font-size:0.8rem;color:var(--muted);text-align:center;line-height:1.6;padding:0 10px">
+          💙 You matter. This moment of pain is not permanent.<br>
+          Please reach out — someone is always there for you.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── ACADEMICS (secondary, supportive role) ── -->
+    <div id="page-academics" class="page">
+      <h2>📚 Study Tracker</h2>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:14px">Track your progress — but remember, <strong style="color:var(--emerald)">your wellbeing comes first.</strong></p>
+
+      <div class="section-tabs">
+        <div class="sec-tab active" onclick="switchAcadTab('syllabus',this)">📚 Syllabus</div>
+        <div class="sec-tab" onclick="switchAcadTab('timetable',this)">📅 Timetable</div>
+        <div class="sec-tab" onclick="switchAcadTab('pyqs',this)">📝 PYQs</div>
+        <div class="sec-tab" onclick="switchAcadTab('marks',this)">🏆 Marks</div>
+      </div>
+
+      <!-- Syllabus -->
+      <div id="acad-syllabus">
+        <div class="subj-filter" id="syl-subj-filter"></div>
+        <div id="syl-chapters"></div>
+      </div>
+
+      <!-- Timetable -->
+      <div id="acad-timetable" style="display:none">
+        <div class="card">
+          <h3>Select Day</h3>
+          <div class="day-tabs" id="tt-days"></div>
+          <div id="tt-period-list"></div>
+          <div style="display:flex;gap:7px;margin-top:9px;flex-wrap:wrap">
+            <button class="btn sm" onclick="addTTPeriod()">+ Add Period</button>
+            <button class="btn sm amber" onclick="saveTimetable()">💾 Save</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>📅 Today's Schedule</h3>
+          <div id="today-tt"></div>
+        </div>
+      </div>
+
+      <!-- PYQs -->
+      <div id="acad-pyqs" style="display:none">
+        <div class="subj-filter" id="pyq-subj-filter"></div>
+        <div id="pyq-results"></div>
+      </div>
+
+      <!-- Marks -->
+      <div id="acad-marks" style="display:none">
+        <div class="card" style="background:linear-gradient(135deg,#0d2a18,#0d1a2a);border:1px solid var(--emerald);text-align:center;margin-bottom:13px">
+          <div style="font-family:'Baloo 2',cursive;font-size:2rem;font-weight:800;color:var(--emerald)" id="avg-display">—%</div>
+          <div style="font-size:0.75rem;color:var(--muted)">Overall Average</div>
+        </div>
+        <div id="marks-subj-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:13px"></div>
+        <div class="card">
+          <h3>Add Marks</h3>
+          <select id="mark-subj" style="margin-bottom:8px"></select>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <input type="text" id="mark-exam" placeholder="Exam name" style="margin-bottom:0">
+            <input type="number" id="mark-score" placeholder="Score" style="margin-bottom:0">
+            <input type="number" id="mark-max" placeholder="Out of" style="margin-bottom:0">
+          </div>
+          <button class="btn full" onclick="addMark()">Add Entry</button>
+        </div>
+        <div class="card"><h3>History</h3><div id="marks-hist"></div></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="bnav-item active" onclick="goPage('home',this)">
+      <span class="icon">🏠</span><span class="lbl">Home</span>
+    </button>
+    <button class="bnav-item" onclick="goPage('journal',this)">
+      <span class="icon">📓</span><span class="lbl">Journal</span>
+    </button>
+    <button class="bnav-item" onclick="goPage('breathe',this)">
+      <span class="icon">🧘</span><span class="lbl">Breathe</span>
+    </button>
+    <button class="bnav-item" onclick="goPage('support',this)">
+      <span class="icon">💙</span><span class="lbl">Support</span>
+    </button>
+    <button class="bnav-item" onclick="goPage('academics',this)">
+      <span class="icon">📚</span><span class="lbl">Study</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// CURRICULUM DATA
+// ══════════════════════════════════════════
+const CURRICULUM = {
+  8:{ subjects:{
+    Maths:{ icon:'📐', color:'#60a5fa', chapters:['Rational Numbers','Linear Equations in One Variable','Understanding Quadrilaterals','Practical Geometry','Data Handling','Squares and Square Roots','Cubes and Cube Roots','Comparing Quantities','Algebraic Expressions','Exponents and Powers','Direct and Inverse Proportions','Factorisation','Introduction to Graphs','Playing with Numbers'], pyqs:[
+      {ch:'Rational Numbers',q:'Find four rational numbers between -1/3 and 1/4.',a:'Convert: -1/3 = -4/12, 1/4 = 3/12. Numbers between: -3/12, -2/12, -1/12, 1/12 i.e. -1/4, -1/6, -1/12, 1/12.'},
+      {ch:'Squares and Square Roots',q:'Find √6.25 using long division.',a:'Pair: 6|25. √6≈2, remainder 2. Bring 25→225. Divisor: 45. 45×5=225. So √6.25 = 2.5'},
+      {ch:'Comparing Quantities',q:'A shirt costs ₹800 sold at 15% profit. Find selling price.',a:'Profit = 15% of 800 = ₹120. SP = ₹920.'},
+      {ch:'Algebraic Expressions',q:'Simplify: (3x+2y)² − (3x−2y)²',a:'Using (a+b)²−(a−b)²=4ab: 4×3x×2y = 24xy'},
+    ]},
+    Science:{ icon:'🔬', color:'#34d399', chapters:['Crop Production and Management','Microorganisms: Friend and Foe','Synthetic Fibres and Plastics','Materials: Metals and Non-Metals','Coal and Petroleum','Combustion and Flame','Conservation of Plants and Animals','Cell Structure and Functions','Reproduction in Animals','Reaching the Age of Adolescence','Force and Pressure','Friction','Sound','Chemical Effects of Electric Current','Some Natural Phenomena','Light','Stars and the Solar System','Pollution of Air and Water'], pyqs:[
+      {ch:'Cell Structure and Functions',q:'Difference between plant cell and animal cell?',a:'Plant cells have cell wall, chloroplasts, large vacuole. Animal cells have centrioles, no cell wall.'},
+      {ch:'Force and Pressure',q:'Define pressure and SI unit.',a:'Pressure = Force/Area. SI unit = Pascal (Pa) = N/m².'},
+      {ch:'Light',q:'State laws of reflection.',a:'1. Angle of incidence = Angle of reflection. 2. Incident ray, reflected ray, normal are in same plane.'},
+    ]},
+    'Social Science':{ icon:'🌍', color:'#fbbf24', chapters:['How When and Where','From Trade to Territory','Ruling the Countryside','Tribals Dikus and the Vision of a Golden Age','When People Rebel','Colonialism and the City','Weavers Iron Smelters and Factory Owners','Women Caste and Reform','The Making of the National Movement','India After Independence','Resources','Land Soil Water Natural Vegetation','Agriculture','Industries','The Indian Constitution','Understanding Secularism','Why Do We Need a Parliament','Judiciary','Public Facilities','Law and Social Justice'], pyqs:[
+      {ch:'The Indian Constitution',q:'Four key features of the Indian Constitution?',a:'1. Federalism 2. Parliamentary government 3. Separation of powers 4. Fundamental Rights'},
+      {ch:'Resources',q:'Why is resource conservation important?',a:'Resources like coal and petroleum are non-renewable. Conservation ensures availability for future generations.'},
+    ]},
+    English:{ icon:'📖', color:'#fb7185', chapters:['The Best Christmas Present in the World','The Tsunami','Glimpses of the Past','Bepin Choudhury\'s Lapse of Memory','The Summit Within','This is Jody\'s Fawn','A Visit to Cambridge','A Short Monsoon Diary','Grammar: Tenses','Grammar: Passive Voice','Grammar: Reported Speech','Writing: Formal Letter','Writing: Paragraph Writing'], pyqs:[
+      {ch:'Grammar: Passive Voice',q:'Change to passive: "The teacher corrects the papers."',a:'"The papers are corrected by the teacher."'},
+      {ch:'Writing: Formal Letter',q:'Parts of a formal letter in order?',a:"1. Sender's address 2. Date 3. Receiver's address 4. Subject 5. Salutation 6. Body 7. Closing 8. Signature"},
+    ]},
+    Kannada:{ icon:'🌸', color:'#f97316', chapters:['ಗದ್ಯ ಪಾಠ 1','ಗದ್ಯ ಪಾಠ 2','ಪದ್ಯ ಪಾಠ 1','ಪದ್ಯ ಪಾಠ 2','ಪ್ರಬಂಧ ಬರವಣಿಗೆ','ಪತ್ರ ಬರವಣಿಗೆ','ವ್ಯಾಕರಣ – ಸಂಧಿ','ವ್ಯಾಕರಣ – ಸಮಾಸ'], pyqs:[
+      {ch:'ವ್ಯಾಕರಣ – ಸಂಧಿ',q:'ಸಂಧಿ ಎಂದರೇನು?',a:'ಎರಡು ಪದಗಳು ಸೇರಿ ಹೊಸ ಪದ ಆಗುವ ಪ್ರಕ್ರಿಯೆಯನ್ನು ಸಂಧಿ ಎಂದು ಕರೆಯುತ್ತಾರೆ.'},
+      {ch:'ಪತ್ರ ಬರವಣಿಗೆ',q:'ಔಪಚಾರಿಕ ಪತ್ರದ ಭಾಗಗಳು?',a:'ದಿನಾಂಕ, ವಿಳಾಸ, ವಿಷಯ, ಮನ್ನಣೆ, ಮುಖ್ಯ ಭಾಗ, ಸಮಾಪ್ತಿ'},
+    ]},
+  }},
+  9:{ subjects:{
+    Maths:{ icon:'📐', color:'#60a5fa', chapters:['Number Systems','Polynomials','Coordinate Geometry','Linear Equations in Two Variables','Introduction to Euclid\'s Geometry','Lines and Angles','Triangles','Quadrilaterals','Areas of Parallelograms and Triangles','Circles','Constructions','Heron\'s Formula','Surface Areas and Volumes','Statistics','Probability'], pyqs:[
+      {ch:'Number Systems',q:'Show that 0.333... = 1/3',a:'Let x=0.333... 10x=3.333... 10x−x=3 → 9x=3 → x=1/3 ✓'},
+      {ch:'Triangles',q:'Angles opposite to equal sides of a triangle are equal. Prove.',a:'Draw bisector AD. △ABD ≅ △ACD by SAS. So ∠B = ∠C.'},
+      {ch:'Statistics',q:'Median of: 15,28,72,56,44,32,31,12,91',a:'Sorted: 12,15,28,31,32,44,56,72,91. n=9. Median = 5th term = 32'},
+    ]},
+    Science:{ icon:'🔬', color:'#34d399', chapters:['Matter in Our Surroundings','Is Matter Around Us Pure?','Atoms and Molecules','Structure of the Atom','The Fundamental Unit of Life','Tissues','Diversity in Living Organisms','Motion','Force and Laws of Motion','Gravitation','Work and Energy','Sound','Why Do We Fall Ill?','Natural Resources','Improvement in Food Resources'], pyqs:[
+      {ch:'Motion',q:'Car goes from rest to 72km/h in 10s. Find acceleration.',a:'u=0, v=20m/s, t=10s. a=(v−u)/t = 2 m/s²'},
+      {ch:'Force and Laws of Motion',q:'State Newton\'s Second Law.',a:'F = ma. Force equals mass times acceleration.'},
+      {ch:'Gravitation',q:'Weight of 50kg person on Moon (g=1.6)?',a:'W = mg = 50×1.6 = 80N'},
+    ]},
+    'Social Science':{ icon:'🌍', color:'#fbbf24', chapters:['The French Revolution','Socialism in Europe and the Russian Revolution','Nazism and the Rise of Hitler','Forest Society and Colonialism','Pastoralists in the Modern World','India – Size and Location','Physical Features of India','Drainage','Climate','Natural Vegetation and Wild Life','Population','What is Democracy? Why Democracy?','Constitutional Design','Electoral Politics','Working of Institutions','Democratic Rights','The Story of Village Palampur','People as Resource','Poverty as a Challenge','Food Security in India'], pyqs:[
+      {ch:'The French Revolution',q:'Significance of Tennis Court Oath?',a:'Third Estate swore not to disperse until France had a constitution. Starting point of the Revolution.'},
+      {ch:'Democratic Rights',q:'List all Fundamental Rights.',a:'1. Right to Equality 2. Right to Freedom 3. Right Against Exploitation 4. Freedom of Religion 5. Cultural & Educational Rights 6. Right to Constitutional Remedies'},
+    ]},
+    English:{ icon:'📖', color:'#fb7185', chapters:['The Fun They Had','The Sound of Music','The Little Girl','A Truly Beautiful Mind','The Snake and the Mirror','My Childhood','Packing','Reach for the Top','The Bond of Love','Kathmandu','If I Were You','Grammar: Clauses','Grammar: Modals','Grammar: Articles','Writing: Diary Entry','Writing: Story Writing'], pyqs:[
+      {ch:'Grammar: Modals',q:'Fill: "You ___ not smoke here."',a:'"must" — You must not smoke here. (Prohibition)'},
+      {ch:'Writing: Diary Entry',q:'Key features of a diary entry?',a:'1. Date 2. First person (I) 3. Informal tone 4. Dear Diary 5. Personal feelings 6. Name/signature'},
+    ]},
+    Kannada:{ icon:'🌸', color:'#f97316', chapters:['ಗದ್ಯ ಪಾಠ 1','ಗದ್ಯ ಪಾಠ 2','ಪದ್ಯ ಪಾಠ 1','ಪದ್ಯ ಪಾಠ 2','ಪ್ರಬಂಧ ಬರವಣಿಗೆ','ಪತ್ರ ಬರವಣಿಗೆ','ವ್ಯಾಕರಣ','ವ್ಯಾಕರಣ – ಸಮಾಸ'], pyqs:[
+      {ch:'ವ್ಯಾಕರಣ',q:'ನಾಮಪದದ ವ್ಯಾಖ್ಯೆ ಬರೆಯಿರಿ.',a:'ವ್ಯಕ್ತಿ, ವಸ್ತು, ಸ್ಥಳ ಅಥವಾ ಭಾವನೆಯ ಹೆಸರನ್ನು ನಾಮಪದ ಎಂದು ಕರೆಯುತ್ತಾರೆ.'},
+    ]},
+  }},
+  10:{ subjects:{
+    Maths:{ icon:'📐', color:'#60a5fa', chapters:['Real Numbers','Polynomials','Pair of Linear Equations in Two Variables','Quadratic Equations','Arithmetic Progressions','Triangles','Coordinate Geometry','Introduction to Trigonometry','Some Applications of Trigonometry','Circles','Constructions','Areas Related to Circles','Surface Areas and Volumes','Statistics','Probability'], pyqs:[
+      {ch:'Real Numbers',q:'Prove that √3 is irrational.',a:'Assume √3=p/q (lowest terms). 3q²=p² → p divisible by 3. p=3k → q²=3k² → q divisible by 3. Contradiction! Hence irrational.'},
+      {ch:'Quadratic Equations',q:'Solve: 2x²−5x+3=0',a:'D=25−24=1. x=(5±1)/4. x=3/2 or x=1'},
+      {ch:'Arithmetic Progressions',q:'Sum of first 20 terms of 1,3,5,7...',a:'a=1,d=2,n=20. S=n/2[2a+(n-1)d]=10[2+38]=400'},
+    ]},
+    Science:{ icon:'🔬', color:'#34d399', chapters:['Chemical Reactions and Equations','Acids Bases and Salts','Metals and Non-Metals','Carbon and its Compounds','Periodic Classification of Elements','Life Processes','Control and Coordination','How do Organisms Reproduce?','Heredity and Evolution','Light – Reflection and Refraction','Human Eye and the Colourful World','Electricity','Magnetic Effects of Electric Current','Sources of Energy','Our Environment','Management of Natural Resources'], pyqs:[
+      {ch:'Electricity',q:'Ohm\'s Law. Wire 10Ω, 2A current. Find voltage.',a:'V=IR. V=2×10=20V'},
+      {ch:'Life Processes',q:'Name 4 chambers of human heart.',a:'Right Atrium (receives deoxygenated blood), Right Ventricle (pumps to lungs), Left Atrium (receives oxygenated blood), Left Ventricle (pumps to body)'},
+      {ch:'Chemical Reactions and Equations',q:'Balance: Fe + H₂O → Fe₃O₄ + H₂',a:'3Fe + 4H₂O → Fe₃O₄ + 4H₂'},
+    ]},
+    'Social Science':{ icon:'🌍', color:'#fbbf24', chapters:['The Rise of Nationalism in Europe','Nationalism in India','The Making of a Global World','The Age of Industrialisation','Print Culture and the Modern World','Resources and Development','Forest and Wildlife Resources','Water Resources','Agriculture','Minerals and Energy Resources','Manufacturing Industries','Power Sharing','Federalism','Democracy and Diversity','Political Parties','Outcomes of Democracy','Development','Money and Credit','Globalisation and the Indian Economy','Consumer Rights'], pyqs:[
+      {ch:'Nationalism in India',q:'What was the Non-Cooperation Movement?',a:'Launched by Gandhi 1920. Indians boycotted schools, courts, foreign goods. First mass movement involving peasants and workers.'},
+      {ch:'Power Sharing',q:'Why is power sharing desirable?',a:'1. Reduces conflict — all groups feel included. 2. Morally right — people should have say in governance.'},
+    ]},
+    English:{ icon:'📖', color:'#fb7185', chapters:['A Letter to God','Nelson Mandela: Long Walk to Freedom','Two Stories About Flying','From the Diary of Anne Frank','The Hundred Dresses','Glimpses of India','Mijbil the Otter','Madam Rides the Bus','The Sermon at Benares','The Proposal','Grammar: Tenses','Grammar: Passive Voice','Grammar: Reported Speech','Writing: Formal Letter','Writing: Analytical Paragraph'], pyqs:[
+      {ch:'Grammar: Passive Voice',q:'Change: "The government is building a new highway."',a:'"A new highway is being built by the government."'},
+      {ch:'Nelson Mandela: Long Walk to Freedom',q:'What twin obligations does Mandela mention?',a:'1. To his family. 2. To his people and country. In apartheid South Africa, fulfilling both was impossible without going to prison.'},
+    ]},
+    Kannada:{ icon:'🌸', color:'#f97316', chapters:['ಗದ್ಯ ಪಾಠ 1','ಗದ್ಯ ಪಾಠ 2','ಗದ್ಯ ಪಾಠ 3','ಪದ್ಯ ಪಾಠ 1','ಪದ್ಯ ಪಾಠ 2','ಪ್ರಬಂಧ ಬರವಣಿಗೆ','ಪತ್ರ ಬರವಣಿಗೆ','ವ್ಯಾಕರಣ – ಸಂಧಿ','ವ್ಯಾಕರಣ – ಸಮಾಸ','ಅಲಂಕಾರ'], pyqs:[
+      {ch:'ಅಲಂಕಾರ',q:'ಉಪಮಾ ಅಲಂಕಾರ ಎಂದರೇನು?',a:'ಒಂದು ವಸ್ತುವನ್ನು ಇನ್ನೊಂದು ವಸ್ತುವಿಗೆ ಹೋಲಿಸುವುದನ್ನು ಉಪಮಾ ಅಲಂಕಾರ ಎನ್ನುತ್ತಾರೆ.'},
+    ]},
+  }},
+};
+
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const SUBJECTS = g => Object.keys(CURRICULUM[g]?.subjects || {});
+const JOURNAL_PROMPTS = [
+  'What is one thing that made you smile today, even if it was small?',
+  'What is stressing you the most right now? Write it all out.',
+  'What would you tell a friend who was feeling exactly how you feel today?',
+  'What are 3 things you are grateful for right now?',
+  'What is one thing you are proud of yourself for this week?',
+  'If you could talk to any person freely right now, who would it be and what would you say?',
+  'Describe how exam pressure feels in your body. Where do you feel it?',
+  'What does "success" mean to you — beyond marks?',
+  'What is one thing you want to stop worrying about?',
+  'Write a letter to your future self 1 year from now.',
+  'What would make tomorrow a good day?',
+  'Name one person who makes you feel safe. What do you like about them?',
+];
+
+// ══════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════
+const ls = (k,d) => { try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch{ return d; }};
+const ss = (k,v) => localStorage.setItem(k,JSON.stringify(v));
+const gk = k => `sv3_g${APP.grade}_${k}`;
+
+// ══════════════════════════════════════════
+// APP STATE
+// ══════════════════════════════════════════
+const APP = {
+  grade: ls('sv3_grade', null),
+  name:  ls('sv3_name', ''),
+  currentDay: 'Monday',
+  currentSylSubj: null,
+  currentPyqSubj: 'all',
+  breathInterval: null, breathPhase: 0, breathCycle: 0, breathCD: 0,
+  supportChatHistory: [],
+};
+
+// ══════════════════════════════════════════
+// ONBOARDING
+// ══════════════════════════════════════════
+const obData = { grade: null, feeling: null };
+
+function obSelect(el, key, val) {
+  el.closest('.ob-options').querySelectorAll('.ob-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  obData[key] = val;
+}
+
+function obNext(step) {
+  if (step === 0) {
+    const name = document.getElementById('ob-name').value.trim();
+    if (!name) { document.getElementById('ob-name').focus(); return; }
+    APP.name = name; ss('sv3_name', name);
+  }
+  if (step === 1 && !obData.grade) { alert('Please select your class!'); return; }
+  document.getElementById('ob-step-' + step).style.display = 'none';
+  document.getElementById('ob-step-' + (step+1)).style.display = 'block';
+  document.querySelectorAll('.ob-dot').forEach((d,i) => {
+    d.classList.toggle('active', i <= step+1);
+  });
+}
+
+function obFinish() {
+  if (!obData.grade) { alert('Please select your class!'); return; }
+  APP.grade = parseInt(obData.grade);
+  ss('sv3_grade', APP.grade);
+  if (obData.feeling === 'stressed' || obData.feeling === 'overwhelmed') {
+    // Pre-log a stressed mood
+    const moods = ls('sv3_moods', []);
+    moods.unshift({ emoji:'😟', label: obData.feeling==='overwhelmed'?'Anxious':'Stressed', stress:7, date: new Date().toDateString(), ts: Date.now() });
+    ss('sv3_moods', moods);
+  }
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  initApp();
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+function initApp() {
+  document.getElementById('hdr-name').textContent = APP.name;
+  document.getElementById('hdr-grade').textContent = `Class ${APP.grade} ▾`;
+  APP.currentSylSubj = SUBJECTS(APP.grade)[0];
+  renderHome();
+  renderSylSubjFilter();
+  renderSyllabus();
+  renderTTDays();
+  renderTodayTT();
+  renderPyqFilter();
+  renderPyqs();
+  renderMarksGrid();
+  renderMarksHistory();
+  updateMarkSubjSelect();
+  renderJournal();
+  updateClock();
+}
+
+function changeGrade() {
+  const g = prompt('Enter your class (8, 9, or 10):');
+  if (!['8','9','10'].includes(g)) return;
+  APP.grade = parseInt(g);
+  ss('sv3_grade', APP.grade);
+  APP.currentSylSubj = SUBJECTS(APP.grade)[0];
+  document.getElementById('hdr-grade').textContent = `Class ${APP.grade} ▾`;
+  renderHome(); renderSylSubjFilter(); renderSyllabus();
+  renderPyqFilter(); renderPyqs(); renderMarksGrid();
+  renderMarksHistory(); updateMarkSubjSelect();
+}
+
+// ══════════════════════════════════════════
+// CLOCK
+// ══════════════════════════════════════════
+function updateClock() {
+  const n = new Date(); let h=n.getHours(), m=n.getMinutes();
+  const ap=h>=12?'PM':'AM'; h=h%12||12;
+  document.getElementById('hdr-clock').textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')} ${ap}`;
+}
+setInterval(updateClock, 1000);
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function goPage(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (btn) btn.classList.add('active');
+  else {
+    document.querySelectorAll('.bnav-item').forEach(b => {
+      if (b.onclick?.toString().includes(`'${page}'`)) b.classList.add('active');
+    });
+  }
+  if (page === 'home') renderHome();
+  if (page === 'journal') renderJournal();
+  if (page === 'academics') { renderSyllabus(); renderTodayTT(); renderMarksGrid(); renderMarksHistory(); }
+}
+
+// ══════════════════════════════════════════
+// HOME / WELLBEING DASHBOARD
+// ══════════════════════════════════════════
+let selectedMoodData = null;
+
+function renderHome() {
+  const hr = new Date().getHours();
+  const greet = hr<12 ? `Good Morning, ${APP.name}! ☀️` : hr<17 ? `Good Afternoon, ${APP.name}! 🌤️` : `Good Evening, ${APP.name}! 🌙`;
+  document.getElementById('home-greeting').textContent = greet;
+
+  const todayStr = new Date().toDateString();
+  const moods = ls('sv3_moods', []);
+  const todayMood = moods.find(m => m.date === todayStr);
+
+  if (todayMood) {
+    document.getElementById('daily-checkin').style.display = 'none';
+    document.getElementById('already-checked').style.display = 'block';
+    const score = Math.round((10 - todayMood.stress + 1));
+    document.getElementById('ws-score').textContent = score;
+    document.getElementById('ws-mood-label').textContent = `${todayMood.emoji} ${todayMood.label}`;
+    const msgs = {
+      Happy: 'You\'re in a great space today! Channel this energy 💪',
+      Calm: 'Calm and steady — perfect for focused studying 📚',
+      Okay: 'Okay is good! Take it one step at a time 🌱',
+      Stressed: 'Stress is natural. Try a breathing exercise or write in your journal 💙',
+      Anxious: 'You\'re not alone in this feeling. Try breathing or talk to someone 🤝',
+    };
+    document.getElementById('ws-message').textContent = msgs[todayMood.label] || 'You\'re doing great 💙';
+  } else {
+    document.getElementById('daily-checkin').style.display = 'block';
+    document.getElementById('already-checked').style.display = 'none';
+  }
+
+  // Burnout detection
+  const last3 = moods.slice(0, 3);
+  const stressedDays = last3.filter(m => ['Stressed','Anxious'].includes(m.label)).length;
+  document.getElementById('burnout-alert').classList.toggle('show', stressedDays >= 2);
+
+  // Weekly graph
+  renderWeekGraph();
+
+  // Study nudge
+  renderStudyNudge();
+}
+
+function renderWeekGraph() {
+  const moods = ls('sv3_moods', []);
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const today = new Date();
+  const wrap = document.getElementById('mood-week-graph');
+  wrap.innerHTML = '';
+  const moodColors = { Happy:'#fbbf24', Calm:'#60a5fa', Okay:'#94a3b8', Stressed:'#f87171', Anxious:'#fb923c' };
+
+  let hasData = false;
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = d.toDateString();
+    const m = moods.find(x => x.date === ds);
+    const color = m ? (moodColors[m.label] || '#60a5fa') : '#1f2740';
+    const h = m ? Math.max(12, Math.round((11 - (m.stress||5)) / 10 * 50) + 10) : 6;
+    if (m) hasData = true;
+    wrap.innerHTML += `<div class="mood-bar-wrap">
+      <div class="mood-bar" style="height:${h}px;background:${color};opacity:${m?1:0.3}"></div>
+      <div class="mood-day-lbl">${days[d.getDay()]}</div>
+    </div>`;
+  }
+
+  const insight = document.getElementById('week-insight');
+  if (!hasData) { insight.textContent = 'Check in daily to see your pattern'; return; }
+  const avgStress = moods.slice(0,7).reduce((s,m) => s+(m.stress||5), 0) / Math.min(moods.length, 7);
+  insight.textContent = avgStress > 6 ? '⚠️ High stress week — try to rest more' :
+    avgStress > 4 ? '📊 Moderate stress — keep managing it' : '😊 Good week — well done!';
+}
+
+function renderStudyNudge() {
+  const g = CURRICULUM[APP.grade];
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const today = days[new Date().getDay()];
+  const tt = ls(gk('tt'), {})[today] || [];
+  const now = new Date().getHours() * 60 + new Date().getMinutes();
+  let found = null;
+  tt.forEach(p => {
+    if (!p.time) return;
+    const [tp,mer] = p.time.split(' ');
+    let [h,m] = (tp||'').split(':').map(Number);
+    if (mer==='PM'&&h!==12) h+=12; if (mer==='AM'&&h===12) h=0;
+    const s=h*60+(m||0);
+    if (now>=s && now<s+60) found = p;
+  });
+  if (found) {
+    document.getElementById('nudge-text').textContent = `Now: ${found.subject}`;
+    document.getElementById('nudge-sub').textContent = `Period at ${found.time}`;
+    return;
+  }
+  for (const subj of SUBJECTS(APP.grade)) {
+    const chs = g.subjects[subj].chapters;
+    const prog = ls(gk(`syl_${subj}`), {});
+    const pending = chs.find(c => !prog[c] || prog[c]==='pending');
+    if (pending) {
+      document.getElementById('nudge-text').textContent = `Continue: ${subj}`;
+      document.getElementById('nudge-sub').textContent = `Next chapter: ${pending}`;
+      return;
+    }
+  }
+  document.getElementById('nudge-text').textContent = '🎉 All chapters complete!';
+  document.getElementById('nudge-sub').textContent = 'Amazing work — time to revise';
+}
+
+// ── Check-in ──
+function setMood(emoji, label, color) {
+  selectedMoodData = { emoji, label };
+  document.querySelectorAll('.mood-pill').forEach(p => p.classList.remove('selected'));
+  document.getElementById('mp-' + label).classList.add('selected');
+}
+
+function updateStress(val) {
+  document.getElementById('stress-val').textContent = val;
+}
+
+function saveCheckIn() {
+  if (!selectedMoodData) { alert('Please select how you\'re feeling!'); return; }
+  const stress = parseInt(document.getElementById('stress-slider').value);
+  const moods = ls('sv3_moods', []);
+  const today = new Date().toDateString();
+  const idx = moods.findIndex(m => m.date === today);
+  const entry = { ...selectedMoodData, stress, date: today, ts: Date.now() };
+  if (idx >= 0) moods[idx] = entry; else moods.unshift(entry);
+  ss('sv3_moods', moods);
+  selectedMoodData = null;
+  document.querySelectorAll('.mood-pill').forEach(p => p.classList.remove('selected'));
+  document.getElementById('stress-slider').value = 5;
+  document.getElementById('stress-val').textContent = '5';
+  renderHome();
+}
+
+function reCheckIn() {
+  document.getElementById('already-checked').style.display = 'none';
+  document.getElementById('daily-checkin').style.display = 'block';
+}
+
+// ══════════════════════════════════════════
+// JOURNAL
+// ══════════════════════════════════════════
+function renderJournal() {
+  const idx = new Date().getDay();
+  document.getElementById('journal-prompt').textContent = JOURNAL_PROMPTS[idx % JOURNAL_PROMPTS.length];
+  const entries = ls('sv3_journal', []);
+  const el = document.getElementById('journal-entries');
+  if (!entries.length) { el.innerHTML = '<div class="empty">No journal entries yet. Write your first one above! 💙</div>'; return; }
+  el.innerHTML = entries.slice(0, 20).map((e, i) => `
+    <div class="journal-entry">
+      <div class="je-date">${e.date} ${e.time || ''}</div>
+      ${e.mood ? `<div class="je-mood">${e.mood}</div>` : ''}
+      <div class="je-text">${esc(e.text)}</div>
+      <button class="btn red" style="margin-top:8px" onclick="deleteJournal(${i})">Delete</button>
+    </div>`).join('');
+}
+
+function saveJournal() {
+  const text = document.getElementById('journal-text').value.trim();
+  if (!text) { alert('Write something first!'); return; }
+  const mood = document.getElementById('journal-mood-sel').value;
+  const entries = ls('sv3_journal', []);
+  entries.unshift({
+    text, mood,
+    date: new Date().toLocaleDateString('en-IN'),
+    time: new Date().toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'})
+  });
+  ss('sv3_journal', entries);
+  document.getElementById('journal-text').value = '';
+  document.getElementById('journal-mood-sel').value = '';
+  renderJournal();
+  alert('✅ Journal saved! Your thoughts are safe here 🔒');
+}
+
+function deleteJournal(i) {
+  if (!confirm('Delete this entry?')) return;
+  const entries = ls('sv3_journal', []);
+  entries.splice(i, 1);
+  ss('sv3_journal', entries);
+  renderJournal();
+}
+
+// ══════════════════════════════════════════
+// BREATHING
+// ══════════════════════════════════════════
+const BREATH_PHASES = [
+  { text:'Breathe In 🌬️', lbl:'Inhale...', dur:4, cls:'inhale' },
+  { text:'Hold 🤫',        lbl:'Hold...',   dur:7, cls:'' },
+  { text:'Breathe Out 😮‍💨', lbl:'Exhale...', dur:8, cls:'exhale' },
+];
+
+function startBreath() {
+  stopBreath();
+  APP.breathCycle = 0; APP.breathPhase = 0;
+  runBreathPhase();
+}
+
+function runBreathPhase() {
+  if (APP.breathCycle >= 4) {
+    const r = document.getElementById('breathRing');
+    r.className = 'breath-ring'; r.textContent = 'Done 🌿';
+    document.getElementById('breathPhaseText').textContent = 'You did it! Feel the calm 😌';
+    document.getElementById('breathCountNum').textContent = '';
+    document.getElementById('breathCyclesText').textContent = '';
+    return;
+  }
+  const ph = BREATH_PHASES[APP.breathPhase];
+  const r = document.getElementById('breathRing');
+  r.className = 'breath-ring ' + ph.cls;
+  r.textContent = ph.text;
+  document.getElementById('breathPhaseText').textContent = ph.lbl;
+  document.getElementById('breathCyclesText').textContent = `Cycle ${APP.breathCycle + 1} of 4`;
+  APP.breathCD = ph.dur;
+  document.getElementById('breathCountNum').textContent = APP.breathCD;
+  APP.breathInterval = setInterval(() => {
+    APP.breathCD--;
+    document.getElementById('breathCountNum').textContent = APP.breathCD;
+    if (APP.breathCD <= 0) {
+      clearInterval(APP.breathInterval);
+      APP.breathPhase++;
+      if (APP.breathPhase >= BREATH_PHASES.length) { APP.breathPhase = 0; APP.breathCycle++; }
+      setTimeout(runBreathPhase, 300);
+    }
+  }, 1000);
+}
+
+function stopBreath() {
+  clearInterval(APP.breathInterval);
+  const r = document.getElementById('breathRing');
+  r.className = 'breath-ring'; r.textContent = 'Tap Start';
+  document.getElementById('breathPhaseText').textContent = 'Ready when you are';
+  document.getElementById('breathCountNum').textContent = '';
+  document.getElementById('breathCyclesText').textContent = '';
+}
+
+// ══════════════════════════════════════════
+// SUPPORT – AI CHAT
+// ══════════════════════════════════════════
+async function sendSupportChat() {
+  const inp = document.getElementById('support-chat-inp');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  const box = document.getElementById('support-chat-box');
+  box.innerHTML += `<div class="cmsg user">${esc(msg)}</div>`;
+  APP.supportChatHistory.push({ role:'user', content: msg });
+  const lid = 'ld' + Date.now();
+  box.innerHTML += `<div class="cmsg ai" id="${lid}"><div class="ai-lbl">🧠 Mind Care</div>Thinking...</div>`;
+  box.scrollTop = box.scrollHeight;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:600,
+        system:`You are a warm, empathetic student mental health counsellor inside Sethuve, a support app for Class ${APP.grade} students (13-16 years) in Karnataka, India. Your name is "Sethuve Mind Care". 
+- Be warm, brief (3-5 sentences max), non-clinical, and genuinely caring
+- Speak like a kind older sibling or school counsellor, not a therapist
+- Help with: exam stress, anxiety, focus, motivation, self-doubt, loneliness, family pressure
+- Always end with one small, doable action they can take right now
+- If someone mentions self-harm or crisis: immediately and warmly direct them to iCall: 9152987821
+- Never diagnose. Never use clinical jargon.`,
+        messages: APP.supportChatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'I\'m here for you 💙 Tell me more about how you\'re feeling.';
+    APP.supportChatHistory.push({ role:'assistant', content: reply });
+    document.getElementById(lid).outerHTML = `<div class="cmsg ai"><div class="ai-lbl">🧠 Mind Care</div>${esc(reply)}</div>`;
+  } catch {
+    document.getElementById(lid).outerHTML = `<div class="cmsg ai"><div class="ai-lbl">🧠 Mind Care</div>Connection issue. Check your internet. I\'m still here for you 💙</div>`;
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+// ══════════════════════════════════════════
+// SUPPORT TABS
+// ══════════════════════════════════════════
+function switchSupTab(id, el) {
+  document.querySelectorAll('.sec-tab').forEach(t => t.classList.remove('active'));
+  ['psychologist','psychiatrist','warning','emergency'].forEach(s => {
+    const el2 = document.getElementById('sup-'+s);
+    if (el2) el2.style.display = 'none';
+  });
+  if (el) el.classList.add('active');
+  document.getElementById('sup-'+id).style.display = 'block';
+}
+
+// ══════════════════════════════════════════
+// ACADEMICS
+// ══════════════════════════════════════════
+function switchAcadTab(id, el) {
+  document.querySelectorAll('#page-academics .sec-tab').forEach(t => t.classList.remove('active'));
+  ['syllabus','timetable','pyqs','marks'].forEach(s => {
+    const e = document.getElementById('acad-'+s);
+    if (e) e.style.display = 'none';
+  });
+  if (el) el.classList.add('active');
+  document.getElementById('acad-'+id).style.display = 'block';
+}
+
+// ── SYLLABUS ──
+function renderSylSubjFilter() {
+  const f = document.getElementById('syl-subj-filter');
+  f.innerHTML = SUBJECTS(APP.grade).map((s,i) => {
+    const subj = CURRICULUM[APP.grade].subjects[s];
+    return `<div class="sf-btn ${i===0?'active':''}" onclick="switchSylSubj('${s}',this)">${subj.icon} ${s}</div>`;
+  }).join('');
+}
+
+function switchSylSubj(subj, el) {
+  APP.currentSylSubj = subj;
+  document.querySelectorAll('.sf-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderSyllabus();
+}
+
+function renderSyllabus() {
+  const g = CURRICULUM[APP.grade];
+  const subj = APP.currentSylSubj || SUBJECTS(APP.grade)[0];
+  const s = g.subjects[subj];
+  if (!s) return;
+  const prog = ls(gk(`syl_${subj}`), {});
+  const done = s.chapters.filter(c => prog[c]==='done').length;
+  const pct = s.chapters.length ? Math.round(done/s.chapters.length*100) : 0;
+  document.getElementById('syl-chapters').innerHTML = `
+    <div class="card" style="border-left:4px solid ${s.color}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+        <span style="font-weight:800">${s.icon} ${subj}</span>
+        <span style="font-size:0.78rem;color:${s.color};font-weight:700">${pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${s.color}"></div></div>
+    </div>
+    ${s.chapters.map((ch,i) => {
+      const st = prog[ch]||'pending';
+      const stCls = {done:'st-done',pending:'st-pending',revision:'st-revision'}[st];
+      const stLbl = {done:'✅',pending:'⬜',revision:'🔄'}[st];
+      return `<div class="ch-item">
+        <input type="checkbox" ${st==='done'?'checked':''} onchange="toggleChapter('${subj}','${ch.replace(/'/g,"\\'")}',this)">
+        <span class="ch-name">${i+1}. ${ch}</span>
+        <span class="ch-st ${stCls}" onclick="cycleChapter('${subj}','${ch.replace(/'/g,"\\'")}',this)">${stLbl}</span>
+      </div>`;
+    }).join('')}
+    <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn sm" onclick="markAllChaptersDone('${subj}')">✅ All Done</button>
+      <button class="btn sm ghost" onclick="resetChapters('${subj}')">🔄 Reset</button>
+    </div>`;
+}
+
+function toggleChapter(subj, ch, cb) {
+  const p = ls(gk(`syl_${subj}`),{}); p[ch]=cb.checked?'done':'pending';
+  ss(gk(`syl_${subj}`),p); renderSyllabus();
+}
+function cycleChapter(subj, ch, el) {
+  const p = ls(gk(`syl_${subj}`),{});
+  p[ch] = {pending:'done',done:'revision',revision:'pending'}[p[ch]||'pending'];
+  ss(gk(`syl_${subj}`),p); renderSyllabus();
+}
+function markAllChaptersDone(subj) {
+  const p={}; CURRICULUM[APP.grade].subjects[subj].chapters.forEach(c=>p[c]='done');
+  ss(gk(`syl_${subj}`),p); renderSyllabus();
+}
+function resetChapters(subj) {
+  if (!confirm('Reset all chapters?')) return;
+  ss(gk(`syl_${subj}`),{}); renderSyllabus();
+}
+
+// ── TIMETABLE ──
+function renderTTDays() {
+  document.getElementById('tt-days').innerHTML = DAYS.map(d =>
+    `<div class="day-tab ${d===APP.currentDay?'active':''}" onclick="switchTTDay('${d}')">${d.slice(0,3)}</div>`
+  ).join('');
+  renderTTperiodList();
+}
+function switchTTDay(d) { APP.currentDay=d; renderTTDays(); }
+function getTT() { return ls(gk('tt'),{}); }
+function renderTTperiodList() {
+  const periods = getTT()[APP.currentDay]||[];
+  const subjs = ['', ...SUBJECTS(APP.grade), 'Free'];
+  document.getElementById('tt-period-list').innerHTML = periods.map((p,i) => `
+    <div class="period-edit">
+      <span class="pn">${i+1}</span>
+      <input type="time" id="ttp-t-${i}" value="${to24(p.time)}" style="max-width:90px">
+      <select id="ttp-s-${i}">
+        ${subjs.map(s=>`<option ${p.subject===s?'selected':''}>${s||'-- Subject --'}</option>`).join('')}
+      </select>
+      <button class="btn red" onclick="removeTTPeriod(${i})">✕</button>
+    </div>`).join('');
+}
+function addTTPeriod() {
+  const tt=getTT(); if(!tt[APP.currentDay]) tt[APP.currentDay]=[];
+  tt[APP.currentDay].push({time:'',subject:''});
+  ss(gk('tt'),tt); renderTTperiodList();
+}
+function removeTTPeriod(i) {
+  const tt=getTT(); tt[APP.currentDay].splice(i,1);
+  ss(gk('tt'),tt); renderTTperiodList();
+}
+function saveTimetable() {
+  const tt=getTT(); const ps=tt[APP.currentDay]||[];
+  ps.forEach((p,i)=>{
+    const t=document.getElementById(`ttp-t-${i}`);
+    const s=document.getElementById(`ttp-s-${i}`);
+    if(t) p.time=to12(t.value);
+    if(s) p.subject=s.value==='-- Subject --'?'':s.value;
+  });
+  ss(gk('tt'),tt); renderTodayTT();
+  alert(`✅ Saved for ${APP.currentDay}!`);
+}
+function renderTodayTT() {
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const today=days[new Date().getDay()];
+  const tt=getTT()[today]||[];
+  const el=document.getElementById('today-tt');
+  if(!tt.length){el.innerHTML='<div class="empty">No periods set. Add them above!</div>';return;}
+  el.innerHTML=tt.map(p=>{
+    const s=CURRICULUM[APP.grade]?.subjects[p.subject];
+    return `<div class="tt-row">
+      <span class="tt-time">${p.time||'--'}</span>
+      <span class="tt-subj" style="background:${s?.color||'#333'}22;color:${s?.color||'#888'}">${p.subject||'Free'}</span>
+    </div>`;
+  }).join('');
+}
+function to24(t){if(!t||!t.includes(' '))return t||'';const[tp,mer]=t.split(' ');let[h,m]=tp.split(':').map(Number);if(mer==='PM'&&h!==12)h+=12;if(mer==='AM'&&h===12)h=0;return`${String(h).padStart(2,'0')}:${String(m||0).padStart(2,'0')}`;}
+function to12(t){if(!t)return'';const[h,m]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';const h12=h%12||12;return`${String(h12).padStart(2,'0')}:${String(m).padStart(2,'0')} ${ap}`;}
+
+// ── PYQs ──
+function renderPyqFilter() {
+  const f=document.getElementById('pyq-subj-filter');
+  f.innerHTML=['all',...SUBJECTS(APP.grade)].map(s=>`
+    <div class="sf-btn ${s===APP.currentPyqSubj?'active':''}" onclick="switchPyqSubj('${s}',this)">
+      ${s==='all'?'All':CURRICULUM[APP.grade]?.subjects[s]?.icon+' '+s}
+    </div>`).join('');
+  renderPyqs();
+}
+function switchPyqSubj(s,el) {
+  APP.currentPyqSubj=s;
+  document.querySelectorAll('#pyq-subj-filter .sf-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active'); renderPyqs();
+}
+function renderPyqs() {
+  const g=CURRICULUM[APP.grade]; const qs=[];
+  SUBJECTS(APP.grade).forEach(subj=>{
+    if(APP.currentPyqSubj!=='all'&&subj!==APP.currentPyqSubj)return;
+    (g.subjects[subj]?.pyqs||[]).forEach(q=>qs.push({...q,subj}));
+  });
+  const el=document.getElementById('pyq-results');
+  if(!qs.length){el.innerHTML='<div class="empty">No PYQs found.</div>';return;}
+  el.innerHTML=qs.map((q,i)=>`
+    <div class="pyq-card">
+      <div class="pyq-meta">Q${i+1} · ${q.subj} · ${q.ch}</div>
+      <div class="pyq-q">${q.q}</div>
+      <button class="pyq-toggle" onclick="togglePyqAns(this)">👁 Show Answer</button>
+      <div class="pyq-ans">${q.a}</div>
+    </div>`).join('');
+}
+function togglePyqAns(btn) {
+  const a=btn.nextElementSibling; a.classList.toggle('show');
+  btn.textContent=a.classList.contains('show')?'🙈 Hide':'👁 Show Answer';
+}
+
+// ── MARKS ──
+function updateMarkSubjSelect() {
+  document.getElementById('mark-subj').innerHTML = SUBJECTS(APP.grade).map(s=>`<option>${s}</option>`).join('');
+}
+function addMark() {
+  const subj=document.getElementById('mark-subj').value;
+  const score=parseFloat(document.getElementById('mark-score').value);
+  const max=parseFloat(document.getElementById('mark-max').value)||100;
+  const exam=document.getElementById('mark-exam').value.trim()||'Test';
+  if(isNaN(score)){alert('Enter marks!');return;}
+  const data=ls(gk('marks'),[]);
+  data.push({subj,score,max,exam,date:new Date().toLocaleDateString('en-IN')});
+  ss(gk('marks'),data);
+  document.getElementById('mark-score').value='';
+  document.getElementById('mark-exam').value='';
+  renderMarksGrid(); renderMarksHistory();
+}
+function renderMarksGrid() {
+  const data=ls(gk('marks'),[]);
+  const latest={};
+  data.forEach(m=>latest[m.subj]=m);
+  const g=CURRICULUM[APP.grade];
+  document.getElementById('marks-subj-grid').innerHTML=SUBJECTS(APP.grade).map(subj=>{
+    const s=g.subjects[subj]; const m=latest[subj];
+    const pct=m?Math.round(m.score/m.max*100):null;
+    const pc=pct>=75?'var(--emerald)':pct>=50?'var(--amber)':'var(--rose)';
+    return `<div style="background:var(--card2);border-radius:10px;padding:12px;border-top:3px solid ${s.color}">
+      <div style="font-size:0.75rem;font-weight:700;color:var(--muted)">${s.icon} ${subj}</div>
+      ${m?`<div style="font-family:'Baloo 2',cursive;font-size:1.5rem;font-weight:800;color:${s.color}">${m.score}</div>
+           <div style="font-size:0.7rem;color:var(--muted)">/${m.max}</div>
+           <div style="font-size:0.78rem;font-weight:700;color:${pc}">${pct}%</div>`
+         :`<div style="font-size:0.82rem;color:var(--muted);margin-top:6px">No data</div>`}
+    </div>`;
+  }).join('');
+  const all=data.filter(m=>m.max>0);
+  document.getElementById('avg-display').textContent=all.length
+    ?Math.round(all.reduce((s,m)=>s+m.score/m.max*100,0)/all.length)+'%':'—%';
+}
+function renderMarksHistory() {
+  const data=ls(gk('marks'),[]);
+  const el=document.getElementById('marks-hist');
+  if(!data.length){el.innerHTML='<div class="empty">No marks added yet.</div>';return;}
+  el.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:0.8rem">
+    <thead><tr style="color:var(--muted);text-align:left">
+      <th style="padding:5px">Subject</th><th style="padding:5px">Exam</th>
+      <th style="padding:5px">Score</th><th style="padding:5px">%</th><th></th>
+    </tr></thead><tbody>
+    ${data.map((m,i)=>{
+      const pct=Math.round(m.score/m.max*100);
+      const pc=pct>=75?'var(--emerald)':pct>=50?'var(--amber)':'var(--rose)';
+      return `<tr style="border-top:1px solid var(--border)">
+        <td style="padding:5px;font-weight:700">${m.subj}</td>
+        <td style="padding:5px;color:var(--muted)">${m.exam}</td>
+        <td style="padding:5px">${m.score}/${m.max}</td>
+        <td style="padding:5px;color:${pc};font-weight:700">${pct}%</td>
+        <td><button class="btn red" onclick="deleteMark(${i})">✕</button></td>
+      </tr>`;
+    }).join('')}
+    </tbody></table>`;
+}
+function deleteMark(i) {
+  if(!confirm('Delete?'))return;
+  const d=ls(gk('marks'),[]); d.splice(i,1);
+  ss(gk('marks'),d); renderMarksGrid(); renderMarksHistory();
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+
+// ══════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════
+if (APP.grade && APP.name) {
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  initApp();
+}
+</script>
+</body>
+</html>
